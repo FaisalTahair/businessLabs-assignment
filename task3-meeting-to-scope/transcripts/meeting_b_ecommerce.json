@@ -1,0 +1,32 @@
+{
+  "meeting_id": "meeting_b_ecommerce",
+  "project_id": "proj-ecommerce",
+  "title": "Northline Outfitters — Ecommerce Storefront Discovery",
+  "date": "2026-01-22",
+  "participants": [
+    { "name": "Marcus Lee", "role": "Client, Owner" },
+    { "name": "Sofia Ramirez", "role": "Brilliant Directories Solutions Consultant" }
+  ],
+  "turns": [
+    { "timestamp": "00:00:09", "speaker": "Sofia Ramirez", "text": "Marcus, thanks for the call. Walk me through what you sell and what the storefront needs to do." },
+    { "timestamp": "00:00:24", "speaker": "Marcus Lee", "text": "We sell outdoor gear: jackets, boots, and camping equipment. Right now we only sell at markets and through Instagram DMs. We need an online store connected to our directory brand." },
+    { "timestamp": "00:00:58", "speaker": "Sofia Ramirez", "text": "How many products are we talking about, and do they have variations?" },
+    { "timestamp": "00:01:11", "speaker": "Marcus Lee", "text": "About 240 products. Most have size and colour variants, so the catalog needs variant-level stock. We also want three collections: Hiking, Camping, and Clearance." },
+    { "timestamp": "00:01:52", "speaker": "Sofia Ramirez", "text": "Do you need a full cart and checkout, or buy buttons per product?" },
+    { "timestamp": "00:02:06", "speaker": "Marcus Lee", "text": "Full cart and checkout. Customers should be able to pay with card via Stripe and also PayPal. Guest checkout must work because our customers hate creating accounts." },
+    { "timestamp": "00:02:44", "speaker": "Sofia Ramirez", "text": "What about shipping and tax?" },
+    { "timestamp": "00:02:55", "speaker": "Marcus Lee", "text": "We need flat-rate shipping for orders under 100 dollars, free shipping above that, and a local pickup option. Tax should be calculated automatically for each state we ship to." },
+    { "timestamp": "00:03:36", "speaker": "Sofia Ramirez", "text": "Inventory is usually the painful part. How do you track stock today?" },
+    { "timestamp": "00:03:48", "speaker": "Marcus Lee", "text": "We have a supplier CSV that updates twice a day with stock counts and cost prices. We need the store to sync from that file automatically so we do not oversell." },
+    { "timestamp": "00:04:29", "speaker": "Sofia Ramirez", "text": "That is a custom import job. Discounts?" },
+    { "timestamp": "00:04:41", "speaker": "Marcus Lee", "text": "We want promo codes, including a first-order code and free shipping codes. Codes should be limited to one per order." },
+    { "timestamp": "00:05:16", "speaker": "Sofia Ramirez", "text": "And communication with customers?" },
+    { "timestamp": "00:05:30", "speaker": "Marcus Lee", "text": "Order confirmation, shipping confirmation, and a review request seven days after delivery. Also a simple dashboard showing sales by collection and top products." },
+    { "timestamp": "00:06:04", "speaker": "Sofia Ramirez", "text": "Any subscriptions or memberships?" },
+    { "timestamp": "00:06:18", "speaker": "Marcus Lee", "text": "Not for now. A loyalty points program is phase two. Please keep it out of this scope." },
+    { "timestamp": "00:06:44", "speaker": "Sofia Ramirez", "text": "What date do you need the store live?" },
+    { "timestamp": "00:06:58", "speaker": "Marcus Lee", "text": "April 30. We want to be live before the summer camping season." },
+    { "timestamp": "00:07:20", "speaker": "Sofia Ramirez", "text": "Got it. I will produce a scoped list with acceptance criteria, and we will check which parts are existing features versus custom development." },
+    { "timestamp": "00:07:41", "speaker": "Marcus Lee", "text": "Please include the PayPal requirement explicitly. Last vendor ignored it and it caused a fight." }
+  ]
+}

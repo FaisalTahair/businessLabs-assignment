@@ -1,0 +1,44 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Databases
+*.db
+*.db-*
+*.sqlite*
+
+# Downloaded media artifacts
+downloads/
+media/
+media_cache/
+*.mp4
+*.webm
+*.mov
+*.mp3
+*.wav
+*.m4a
+*.ogg
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

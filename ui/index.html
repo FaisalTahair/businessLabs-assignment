@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Ops Console</title>
+<style>
+  :root {
+    color-scheme: light;
+    --canvas:#f8fafc; --card:#ffffff; --line:#e2e8f0; --line-strong:#cbd5e1;
+    --ink:#0f172a; --muted:#64748b; --accent:#4f46e5; --accent-hover:#4338ca;
+    --accent-soft:#eef2ff; --ok:#047857; --ok-bg:#ecfdf5; --ok-border:#a7f3d0;
+    --warn:#b45309; --warn-bg:#fffbeb; --warn-border:#fcd34d;
+    --danger:#b91c1c; --danger-bg:#fef2f2; --danger-border:#fecaca;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --shadow: 0 1px 2px rgba(15,23,42,.05);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 Inter, system-ui, Segoe UI, sans-serif; color: var(--ink); background: var(--canvas); }
+  header { background: var(--card); border-bottom: 1px solid var(--line); padding: 14px 24px 12px; position: sticky; top: 0; z-index: 10; box-shadow: var(--shadow); }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; max-width: 1120px; margin: 0 auto; }
+  .brand { display: flex; align-items: baseline; gap: 10px; }
+  h1 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
+  .small { font-size: 12px; }
+  nav { display: flex; gap: 6px; background: var(--canvas); padding: 4px; border: 1px solid var(--line); border-radius: 10px; }
+  nav button, nav button[data-tab] { border: 1px solid transparent; background: transparent; color: var(--muted); padding: 7px 14px; border-radius: 7px; cursor: pointer; font-weight: 500; font-size: 14px; white-space: nowrap; }
+  nav button:hover { color: var(--ink); background: #fff; }
+  nav button.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 1px 2px rgba(79,70,229,.35); }
+  .health-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 1120px; margin: 10px auto 0; }
+  .health-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .health-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); background: var(--card); color: var(--muted); }
+  .health-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
+  .health-pill code { font-family: var(--mono); font-size: 11px; color: var(--muted); background: transparent; }
+  .health-pill.online { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+  .health-pill.online::before { background: var(--ok); }
+  .health-pill.offline { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+  .health-pill.offline::before { background: var(--danger); }
+  .health-pill.checking { color: var(--muted); }
+  .health-pill.checking::before { background: var(--warn); }
+  .banner-error { max-width: 1120px; margin: 10px auto 0; padding: 9px 12px; border: 1px solid var(--danger-border); background: var(--danger-bg); color: var(--danger); border-radius: 8px; font-size: 13px; }
+  main { max-width: 1120px; margin: 20px auto 48px; padding: 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
+  .card h2, .card h3 { margin-top: 0; font-size: 17px; letter-spacing: -.01em; }
+  .card h4 { margin-bottom: 6px; font-size: 14px; }
+  label { display: block; font-size: 13px; font-weight: 500; color: #475569; margin: 12px 0 5px; }
+  textarea, input[type=text], input[type=email], select { width: 100%; padding: 9px 10px; border: 1px solid var(--line-strong); border-radius: 8px; font: inherit; color: var(--ink); background: #fff; }
+  textarea:focus, input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  textarea { min-height: 90px; resize: vertical; }
+  button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; font-weight: 500; }
+  button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  button.secondary { background: #fff; color: #334155; border-color: var(--line-strong); }
+  button.secondary:hover { background: var(--canvas); }
+  button:disabled { opacity: .55; cursor: wait; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .row > input { flex: 1; min-width: 160px; }
+  .row label { margin: 0; display: inline-flex; align-items: center; gap: 6px; }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); }
+  .error { color: var(--danger); font-size: 13px; }
+  .error:not(:empty) { background: var(--danger-bg); border: 1px solid var(--danger-border); border-radius: 8px; padding: 9px 12px; margin-top: 10px; }
+  .ok-text { color: var(--ok); font-size: 13px; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 500; border: 1px solid var(--line); background: var(--canvas); color: #475569; margin: 2px 6px 2px 0; }
+  .badge.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+  .badge.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; background: var(--canvas); }
+  tbody tr:hover { background: #fafbfc; }
+  #s-req-rows td:first-child, #s-est-rows td:nth-child(2) { font-family: var(--mono); font-size: 13px; }
+  ul.sources { padding-left: 20px; }
+  ul.sources li { margin-bottom: 8px; }
+  img.thumb { display: block; max-width: 220px; max-height: 140px; margin-top: 6px; border: 1px solid var(--line); border-radius: 6px; }
+  pre.body { white-space: pre-wrap; font-family: var(--mono); font-size: 13px; background: var(--canvas); border: 1px solid var(--line); border-radius: 8px; padding: 12px; max-height: 220px; overflow: auto; }
+  .panel-grid { display: grid; gap: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <h1>AI Ops Console</h1>
+      <span class="muted small">Enterprise AI Operations</span>
+    </div>
+    <nav role="tablist" aria-label="Workflow tabs">
+      <button type="button" role="tab" aria-selected="true" data-tab="knowledge" class="active">Knowledge Chat</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="inbox">Inbox Review</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="scope">Scope Builder</button>
+    </nav>
+  </div>
+  <div class="health-strip" aria-label="Backend health">
+    <span class="health-label">Live health</span>
+    <span id="health-knowledge" class="health-pill checking">Task 1 <code>:8001</code></span>
+    <span id="health-inbox" class="health-pill checking">Task 2 <code>:8002</code></span>
+    <span id="health-scope" class="health-pill checking">Task 3 <code>:8003</code></span>
+  </div>
+  <div id="health-banner" class="banner-error hidden" role="alert"></div>
+</header>
+<main>
+  <section id="tab-knowledge" class="tab">
+    <div class="card">
+      <h2>Ask the knowledge base</h2>
+      <form id="k-form">
+        <label for="k-question">Question</label>
+        <textarea id="k-question" required placeholder="e.g. How do I change my directory theme?"></textarea>
+        <div class="row"><button type="submit">Ask</button></div>
+      </form>
+      <div id="k-error" class="error"></div>
+      <div id="k-result" class="hidden">
+        <div id="k-badge" style="margin-top:12px"></div>
+        <p id="k-answer"></p>
+        <h4>Citations &amp; image references</h4>
+        <div id="k-sources"></div>
+        <div id="k-escalation" class="hidden">
+          <h4>Expert resolution</h4>
+          <p class="muted">Leave the escalation ID blank to open a new escalation automatically.</p>
+          <form id="k-resolve-form">
+            <label for="k-esc-id">Escalation ID (optional)</label>
+            <input id="k-esc-id" type="text" placeholder="e.g. 1">
+            <label for="k-resolution">Resolution</label>
+            <textarea id="k-resolution" required placeholder="Expert answer to send back"></textarea>
+            <div class="row"><button type="submit">Resolve escalation</button></div>
+          </form>
+          <div id="k-resolve-msg"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Trigger ingestion</h2>
+      <form id="k-ingest-form">
+        <label for="k-url">Source URL</label>
+        <input id="k-url" type="text" value="https://support.brilliantdirectories.com/support/sitemap.xml">
+        <div class="row">
+          <label style="margin:0"><input id="k-force" type="checkbox"> force reprocess</label>
+          <button type="submit">Run ingestion</button>
+        </div>
+      </form>
+      <div id="k-ingest-msg"></div>
+    </div>
+  </section>
+
+  <section id="tab-inbox" class="tab hidden">
+    <div class="card">
+      <h2>Inbox review</h2>
+      <label for="i-email">Email</label>
+      <div class="row">
+        <select id="i-email"></select>
+        <button id="i-refresh" class="secondary" type="button">Refresh</button>
+        <button id="i-draft" type="button">Generate draft</button>
+      </div>
+      <div id="i-error" class="error"></div>
+      <div id="i-email-view" class="hidden">
+        <h4 id="i-subject"></h4>
+        <p class="muted" id="i-meta"></p>
+        <pre class="body" id="i-body"></pre>
+      </div>
+      <div id="i-draft-view" class="hidden">
+        <h4>Draft</h4>
+        <div id="i-badges"></div>
+        <p id="i-summary"></p>
+        <div id="i-sources"></div>
+        <label for="i-reply">Reply text (editable)</label>
+        <textarea id="i-reply"></textarea>
+        <label for="i-reviewer">Reviewer</label>
+        <input id="i-reviewer" type="text" value="demo-reviewer">
+        <div class="row">
+          <button type="button" data-review="approve">Approve</button>
+          <button type="button" data-review="edit" class="secondary">Edit</button>
+          <button type="button" data-review="reject" class="secondary">Reject</button>
+        </div>
+        <div id="i-outcome"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Category autonomy (20-streak)</h2>
+      <p id="i-autonomy-summary" class="muted"></p>
+      <table>
+        <thead><tr><th>Category</th><th>Human gate</th><th>20-streak status</th></tr></thead>
+        <tbody id="i-autonomy-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-scope" class="tab hidden">
+    <div class="card">
+      <h2>Transcript to scope</h2>
+      <label for="s-meeting">Transcript</label>
+      <div class="row">
+        <select id="s-meeting">
+          <option value="meeting_a_website">meeting_a_website</option>
+          <option value="meeting_b_ecommerce">meeting_b_ecommerce</option>
+          <option value="meeting_c_followup_a">meeting_c_followup_a</option>
+        </select>
+        <button id="s-process" type="button">Process transcript</button>
+      </div>
+      <div id="s-error" class="error"></div>
+      <div id="s-result" class="hidden">
+        <h3 id="s-title"></h3>
+        <p id="s-summary"></p>
+        <h4>Requirements &amp; feasibility</h4>
+        <table>
+          <thead><tr><th>ID</th><th>Description</th><th>Priority</th><th>Feasibility</th><th>Evidence</th></tr></thead>
+          <tbody id="s-req-rows"></tbody>
+        </table>
+        <h4>Estimates (low / likely / high)</h4>
+        <table>
+          <thead><tr><th>Task</th><th>REQ</th><th>Hours</th><th>Assumptions</th></tr></thead>
+          <tbody id="s-est-rows"></tbody>
+        </table>
+        <h4>Proposal</h4>
+        <div id="s-proposal"></div>
+        <label for="s-reviewer">Reviewer</label>
+        <input id="s-reviewer" type="text" value="demo-reviewer">
+        <label for="s-recipient">Proposal recipient</label>
+        <input id="s-recipient" type="email" value="client@example.com">
+        <div class="row">
+          <button id="s-approve" type="button">Approve</button>
+          <button id="s-send" type="button">Send proposal</button>
+        </div>
+        <div id="s-action-msg"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Meeting C baseline diff</h2>
+      <p class="muted">Compares the latest proj-website scope with the last approved baseline.</p>
+      <div class="row"><button id="s-diff" type="button" class="secondary">Load diff</button></div>
+      <div id="s-diff-view"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const BASE = {
+  knowledge: "http://127.0.0.1:8001",
+  inbox: "http://127.0.0.1:8002",
+  scope: "http://127.0.0.1:8003",
+};
+const CATEGORIES = ["how_to", "troubleshooting", "project_request", "refund_cancellation", "complaint", "quote_request", "follow_up"];
+const MEETINGS = {
+  meeting_a_website: "proj-website",
+  meeting_b_ecommerce: "proj-ecommerce",
+  meeting_c_followup_a: "proj-website",
+};
+
+const $ = (id) => document.getElementById(id);
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === "class") node.className = value;
+    else if (value !== undefined && value !== null) node.setAttribute(key, value);
+  }
+  for (const child of children.flat()) {
+    if (child === undefined || child === null) continue;
+    node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  }
+  return node;
+}
+
+async function api(url, body) {
+  const options = body === undefined ? {} : { method: "POST", body: JSON.stringify(body) };
+  options.headers = { "content-type": "application/json" };
+  let response;
+  try {
+    response = await fetch(url, options);
+  } catch {
+    throw new Error(`Service unreachable at ${new URL(url).origin}`);
+  }
+  const text = await response.text();
+  let data = {};
+  try { data = text ? JSON.parse(text) : {}; } catch { data = { raw: text }; }
+  if (!response.ok) {
+    const detail = data.detail ?? data.error ?? JSON.stringify(data);
+    throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+  }
+  return data;
+}
+
+function showError(node, message) {
+  node.textContent = message;
+  node.className = "error";
+}
+
+function renderSources(target, sources) {
+  target.replaceChildren();
+  if (!sources || !sources.length) {
+    target.append(el("p", { class: "muted" }, "No sources returned."));
+    return;
+  }
+  const list = el("ol", { class: "sources" });
+  for (const source of sources) {
+    const item = el("li", {},
+      el("a", { href: source.url, target: "_blank", rel: "noreferrer" }, source.title || source.url),
+      source.score != null ? el("span", { class: "muted" }, ` · score ${Number(source.score).toFixed(2)}`) : null,
+      source.snippet ? el("div", { class: "muted" }, source.snippet) : null
+    );
+    if (/\.(png|jpe?g|gif|webp|svg)(\?.*)?$/i.test(source.url)) {
+      item.append(el("img", { class: "thumb", src: source.url, alt: source.title || "source image" }));
+    }
+    list.append(item);
+  }
+  target.append(list);
+}
+
+/* Backend health strip */
+const HEALTH_SERVICES = [
+  { key: "knowledge", label: "Task 1", port: 8001 },
+  { key: "inbox", label: "Task 2", port: 8002 },
+  { key: "scope", label: "Task 3", port: 8003 },
+];
+
+async function probe(base) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2500);
+  try {
+    await fetch(`${base}/health`, { mode: "no-cors", cache: "no-store", signal: controller.signal });
+    return true;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function checkHealth() {
+  const results = await Promise.all(HEALTH_SERVICES.map(async (service) => {
+    const online = await probe(BASE[service.key]);
+    const node = $(`health-${service.key}`);
+    node.className = `health-pill ${online ? "online" : "offline"}`;
+    node.title = online ? "Backend reachable" : "Backend offline — API calls will fail";
+    return { ...service, online };
+  }));
+  const offline = results.filter((service) => !service.online);
+  const banner = $("health-banner");
+  banner.classList.toggle("hidden", offline.length === 0);
+  banner.textContent = offline.length
+    ? `Backend offline: ${offline.map((service) => `${service.label} (:${service.port})`).join(", ")}. Requests to these services will fail until they are back online.`
+    : "";
+}
+
+checkHealth();
+setInterval(checkHealth, 15000);
+
+/* Knowledge chat */
+$("k-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const question = $("k-question").value.trim();
+  if (!question) return;
+  $("k-error").textContent = "";
+  $("k-result").classList.add("hidden");
+  try {
+    const data = await api(`${BASE.knowledge}/query`, { question, top_k: 5 });
+    $("k-answer").textContent = data.answer || "(empty answer)";
+    renderSources($("k-sources"), data.sources);
+    const needsHuman = Boolean(data.needs_human || data.escalated);
+    $("k-badge").replaceChildren(
+      needsHuman
+        ? el("span", { class: "badge warn" }, "needs_human — expert review required")
+        : el("span", { class: "badge ok" }, `answered · ${data.status || "ok"}`)
+    );
+    $("k-escalation").classList.toggle("hidden", !needsHuman);
+    $("k-escalation").dataset.question = question;
+    $("k-result").classList.remove("hidden");
+  } catch (error) {
+    showError($("k-error"), error.message);
+  }
+});
+
+$("k-resolve-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const resolution = $("k-resolution").value.trim();
+  const message = $("k-resolve-msg");
+  if (!resolution) return;
+  message.className = "muted";
+  message.textContent = "Resolving…";
+  try {
+    let id = $("k-esc-id").value.trim();
+    if (!id) {
+      const created = await api(`${BASE.knowledge}/escalations`, {
+        question: $("k-escalation").dataset.question || $("k-question").value,
+        reason: "needs_human answer from UI",
+      });
+      id = String(created.escalation_id);
+    }
+    const result = await api(`${BASE.knowledge}/escalations/${encodeURIComponent(id)}/resolve`, { resolution });
+    $("k-esc-id").value = id;
+    message.className = "ok-text";
+    message.textContent = `Escalation ${id} resolved (${result.status || "done"}).`;
+  } catch (error) {
+    showError(message, error.message);
+  }
+});
+
+$("k-ingest-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const message = $("k-ingest-msg");
+  message.className = "muted";
+  message.textContent = "Running ingestion…";
+  try {
+    const data = await api(`${BASE.knowledge}/ingestion/run`, {
+      urls: $("k-url").value.trim() ? [$("k-url").value.trim()] : [],
+      force_reprocess: $("k-force").checked,
+      max_pages: 5,
+    });
+    message.className = "ok-text";
+    message.textContent = `Run ${data.run_id}: ${data.status} — added ${data.added}, updated ${data.updated}, failed ${data.failed}`;
+  } catch (error) {
+    showError(message, error.message);
+  }
+});
+
+/* Inbox review */
+let emails = [];
+let draft = null;
+
+async function loadEmails() {
+  try {
+    const data = await api(`${BASE.inbox}/emails`);
+    emails = data.emails || [];
+    const select = $("i-email");
+    select.replaceChildren(...emails.map((email) =>
+      el("option", { value: email.id }, `${email.id} · ${email.subject} [${email.split}]`)
+    ));
+    showEmail();
+  } catch (error) {
+    showError($("i-error"), error.message);
+  }
+}
+
+function showEmail() {
+  const email = emails.find((item) => item.id === $("i-email").value);
+  $("i-draft-view").classList.add("hidden");
+  $("i-outcome").textContent = "";
+  draft = null;
+  if (!email) {
+    $("i-email-view").classList.add("hidden");
+    return;
+  }
+  $("i-subject").textContent = email.subject;
+  $("i-meta").textContent = `${email.sender} · split ${email.split} · expected ${email.expected_category || "n/a"}`;
+  $("i-body").textContent = email.body;
+  $("i-email-view").classList.remove("hidden");
+}
+
+$("i-refresh").addEventListener("click", loadEmails);
+$("i-email").addEventListener("change", showEmail);
+
+$("i-draft").addEventListener("click", async () => {
+  const id = $("i-email").value;
+  if (!id) return;
+  $("i-error").textContent = "";
+  $("i-outcome").textContent = "";
+  try {
+    draft = await api(`${BASE.inbox}/emails/${encodeURIComponent(id)}/draft`, {});
+    $("i-badges").replaceChildren(
+      el("span", { class: "badge" }, `category: ${draft.category}`),
+      el("span", { class: `badge ${draft.risk_level === "high" ? "warn" : ""}` }, `risk: ${draft.risk_level}`),
+      el("span", { class: "badge" }, `next: ${draft.next_action}`),
+      el("span", { class: `badge ${draft.requires_human_approval ? "warn" : "ok"}` },
+        draft.requires_human_approval ? "human approval required" : "auto-send eligible")
+    );
+    $("i-summary").textContent = draft.summary;
+    renderSources($("i-sources"), draft.sources);
+    $("i-reply").value = draft.suggested_reply;
+    $("i-draft-view").classList.remove("hidden");
+  } catch (error) {
+    showError($("i-error"), error.message);
+  }
+});
+
+async function review(action) {
+  const id = $("i-email").value;
+  if (!id || !draft) return;
+  const message = $("i-outcome");
+  message.className = "muted";
+  message.textContent = "Saving review…";
+  const payload = {
+    email_id: id,
+    action,
+    reviewer: $("i-reviewer").value.trim() || "demo-reviewer",
+    generated_draft: draft,
+  };
+  if (action === "edit") payload.edited_reply = $("i-reply").value;
+  try {
+    const result = await api(`${BASE.inbox}/emails/${encodeURIComponent(id)}/review`, payload);
+    message.className = "ok-text";
+    message.textContent = `${result.action}: sent=${result.sent}, streak=${result.consecutive_approvals}/${result.autonomy.required_consecutive_approvals}, mode=${result.autonomy.mode}`;
+    await loadAutonomy();
+  } catch (error) {
+    showError(message, error.message);
+  }
+}
+
+document.querySelectorAll("[data-review]").forEach((button) => {
+  button.addEventListener("click", () => review(button.dataset.review));
+});
+
+async function loadAutonomy() {
+  try {
+    const status = await api(`${BASE.inbox}/autonomy`);
+    const gated = new Set(status.high_risk_categories || []);
+    $("i-autonomy-summary").textContent =
+      `Streak ${status.consecutive_approvals}/${status.required_consecutive_approvals} · mode ${status.mode} · sent today ${status.sent_today}/${status.daily_limit}`;
+    $("i-autonomy-rows").replaceChildren(...CATEGORIES.map((category) => {
+      const isGated = gated.has(category);
+      return el("tr", {},
+        el("td", {}, category),
+        el("td", {}, el("span", { class: `badge ${isGated ? "warn" : "ok"}` }, isGated ? "always human" : "autonomy eligible")),
+        el("td", {}, isGated ? "never auto-sends" : `${status.consecutive_approvals}/${status.required_consecutive_approvals}`)
+      );
+    }));
+  } catch (error) {
+    showError($("i-autonomy-summary"), error.message);
+  }
+}
+
+/* Scope builder */
+let scopeState = null;
+
+$("s-process").addEventListener("click", async () => {
+  const meeting = $("s-meeting").value;
+  const project = MEETINGS[meeting];
+  $("s-error").textContent = "";
+  $("s-action-msg").textContent = "";
+  $("s-process").disabled = true;
+  $("s-process").textContent = "Processing…";
+  try {
+    const data = await api(`${BASE.scope}/projects/${project}/process`, { meeting_id: meeting });
+    scopeState = { projectId: project, version: data.version, approved: false };
+    renderScope(data);
+  } catch (error) {
+    showError($("s-error"), error.message);
+    $("s-result").classList.add("hidden");
+  } finally {
+    $("s-process").disabled = false;
+    $("s-process").textContent = "Process transcript";
+  }
+});
+
+function renderScope(data) {
+  const scope = data.scope || {};
+  const proposal = data.proposal || {};
+  $("s-title").textContent = `${scope.title || data.project_id} · ${data.version} · client ${data.client_name || ""}`;
+  $("s-summary").textContent = scope.summary || "";
+  $("s-req-rows").replaceChildren(...(scope.requirements || []).map((req) => el("tr", {},
+    el("td", {}, req.req_id),
+    el("td", {}, req.description),
+    el("td", {}, req.priority),
+    el("td", {}, req.feasibility_category),
+    el("td", {}, req.feasibility_evidence || "")
+  )));
+  $("s-est-rows").replaceChildren(...(scope.estimates || []).map((est) => el("tr", {},
+    el("td", {}, est.task_name),
+    el("td", {}, est.req_id),
+    el("td", {}, `${est.low_hours} / ${est.likely_hours} / ${est.high_hours}`),
+    el("td", {}, (est.assumptions || []).join("; "))
+  )));
+  $("s-proposal").replaceChildren(
+    el("p", {}, `${proposal.client_name || ""} · ${proposal.timeline_weeks ?? 0} weeks · ${proposal.total_likely_hours ?? 0} hours`),
+    el("p", {}, `Subtotal ${proposal.currency || ""} ${proposal.subtotal ?? 0} · tax ${proposal.tax_amount ?? 0} · total ${proposal.currency || ""} ${proposal.total ?? 0}`),
+    el("p", {}, proposal.overview || ""),
+    el("ul", {}, ...(proposal.deliverables || []).map((item) => el("li", {}, item)))
+  );
+  $("s-result").classList.remove("hidden");
+}
+
+$("s-approve").addEventListener("click", async () => {
+  if (!scopeState) return;
+  const message = $("s-action-msg");
+  message.className = "muted";
+  message.textContent = "Approving…";
+  try {
+    const data = await api(`${BASE.scope}/projects/${scopeState.projectId}/approve`, {
+      reviewer: $("s-reviewer").value.trim() || "demo-reviewer",
+      decision: "approved",
+      comments: "",
+    });
+    scopeState.approved = true;
+    message.className = "ok-text";
+    message.textContent = `Approved ${data.scope_version} by ${data.approver_name}.`;
+  } catch (error) {
+    showError(message, error.message);
+  }
+});
+
+$("s-send").addEventListener("click", async () => {
+  if (!scopeState) return;
+  const message = $("s-action-msg");
+  message.className = "muted";
+  message.textContent = "Sending…";
+  try {
+    const data = await api(`${BASE.scope}/projects/${scopeState.projectId}/send`, {
+      version: scopeState.version,
+      recipient: $("s-recipient").value.trim(),
+    });
+    message.className = "ok-text";
+    message.textContent = `Sent ${data.version || scopeState.version} to ${data.recipient || "recipient"}.`;
+  } catch (error) {
+    showError(message, `Send blocked: ${error.message}`);
+  }
+});
+
+function diffList(title, items) {
+  const rows = (items || []).map((item) =>
+    el("li", {}, typeof item === "string" ? item : `${item.req_id}: ${item.description} (${item.status})`)
+  );
+  return el("div", {}, el("h4", {}, title), rows.length ? el("ul", {}, ...rows) : el("p", { class: "muted" }, "none"));
+}
+
+$("s-diff").addEventListener("click", async () => {
+  const view = $("s-diff-view");
+  const project = scopeState?.projectId || "proj-website";
+  view.className = "muted";
+  view.textContent = "Loading diff…";
+  try {
+    const report = await api(`${BASE.scope}/projects/${project}/diff`);
+    view.className = "";
+    view.replaceChildren(
+      el("p", {}, report.summary || `Baseline ${report.base_meeting_id} → ${report.comparison_meeting_id}`),
+      el("p", {}, `Hours: added +${report.added_hours_delta}, removed -${report.removed_hours_delta}, net ${report.net_hours_delta}`),
+      diffList("Added requirements", report.added_requirements),
+      diffList("Removed requirements", report.removed_requirements),
+      diffList("Changed requirements", report.changed_requirements),
+      diffList("Potentially out of scope", report.potentially_out_of_scope)
+    );
+  } catch (error) {
+    view.className = "error";
+    view.textContent = error.message;
+  }
+});
+
+/* Tabs */
+document.querySelectorAll("[data-tab]").forEach((button) => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("[data-tab]").forEach((other) => {
+      const isActive = other === button;
+      other.classList.toggle("active", isActive);
+      other.setAttribute("aria-selected", String(isActive));
+    });
+    document.querySelectorAll(".tab").forEach((panel) => panel.classList.toggle("hidden", panel.id !== `tab-${button.dataset.tab}`));
+    if (button.dataset.tab === "inbox") {
+      if (!emails.length) loadEmails();
+      loadAutonomy();
+    }
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "meeting_id": "meeting_a_website",
+  "project_id": "proj-website",
+  "title": "Whitfield Home Services — Directory Website Kickoff",
+  "date": "2026-01-14",
+  "participants": [
+    { "name": "Dana Whitfield", "role": "Client, Marketing Director" },
+    { "name": "Brian Cole", "role": "Brilliant Directories Project Manager" }
+  ],
+  "turns": [
+    { "timestamp": "00:00:12", "speaker": "Brian Cole", "text": "Thanks for making time, Dana. The goal today is to capture what the new directory site needs to do so we can send you a formal scope and proposal." },
+    { "timestamp": "00:00:31", "speaker": "Dana Whitfield", "text": "Perfect. We currently run a WordPress site with about 380 service providers listed in spreadsheets. It is hard to maintain and the search is awful. We need a proper directory platform." },
+    { "timestamp": "00:01:05", "speaker": "Brian Cole", "text": "Understood. What does the homepage need to show for launch?" },
+    { "timestamp": "00:01:18", "speaker": "Dana Whitfield", "text": "We want a custom homepage design with a hero search bar, featured providers, three service category tiles, and a section for testimonials. It should feel like our brand, not a generic template." },
+    { "timestamp": "00:02:02", "speaker": "Brian Cole", "text": "That is a custom theme build. Do you need listings to be tied to membership plans?" },
+    { "timestamp": "00:02:15", "speaker": "Dana Whitfield", "text": "Yes. We need three membership tiers: Basic, Featured, and Premium. Basic gets one listing, Featured gets three and a badge, Premium gets top placement plus a lead export. Payments through Stripe." },
+    { "timestamp": "00:03:24", "speaker": "Brian Cole", "text": "Stripe subscriptions are built in, but the three-tier entitlement rules and lead export will need configuration and some custom work. What about search?" },
+    { "timestamp": "00:03:41", "speaker": "Dana Whitfield", "text": "Search has to support category, postcode radius, service type, and rating. We also want a map view showing pins for nearby providers. That map view is important to our sales team." },
+    { "timestamp": "00:04:30", "speaker": "Brian Cole", "text": "Map view is possible with a custom integration. Anything else on content?" },
+    { "timestamp": "00:04:52", "speaker": "Dana Whitfield", "text": "We need a blog for SEO articles, and we want to migrate all existing blog posts and the 380 provider records from our old site. Automated emails should go to members when a listing is approved or about to expire." },
+    { "timestamp": "00:05:47", "speaker": "Brian Cole", "text": "Do you need reporting for your team?" },
+    { "timestamp": "00:06:03", "speaker": "Dana Whitfield", "text": "Yes, an admin dashboard with signups, active listings, revenue, and leads per category. And the whole site must be responsive on mobile." },
+    { "timestamp": "00:06:40", "speaker": "Brian Cole", "text": "We discussed a native mobile app earlier. Is that in scope for this phase?" },
+    { "timestamp": "00:06:55", "speaker": "Dana Whitfield", "text": "No, the app is phase two. Let us keep multilingual content out as well. Those are not for launch." },
+    { "timestamp": "00:07:20", "speaker": "Brian Cole", "text": "Understood. What is your target launch date?" },
+    { "timestamp": "00:07:33", "speaker": "Dana Whitfield", "text": "We want to go live on March 15, before our spring campaign. If we miss that we lose the season." },
+    { "timestamp": "00:07:58", "speaker": "Brian Cole", "text": "Noted. I will turn these into numbered requirements with the exact quotes, and our feasibility check will mark what is standard configuration versus custom development." },
+    { "timestamp": "00:08:20", "speaker": "Dana Whitfield", "text": "Sounds good. Please send the scope to me and our operations manager, and we will review it together." }
+  ]
+}

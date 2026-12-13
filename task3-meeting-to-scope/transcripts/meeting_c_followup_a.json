@@ -1,0 +1,26 @@
+{
+  "meeting_id": "meeting_c_followup_a",
+  "project_id": "proj-website",
+  "title": "Whitfield Home Services — Scope Follow-up and Change Request",
+  "date": "2026-02-20",
+  "participants": [
+    { "name": "Dana Whitfield", "role": "Client, Marketing Director" },
+    { "name": "Brian Cole", "role": "Brilliant Directories Project Manager" }
+  ],
+  "turns": [
+    { "timestamp": "00:00:10", "speaker": "Brian Cole", "text": "Dana, this is the follow-up for the website project we scoped on January 14. You asked to add one feature, remove one, and move the launch date. Let us confirm each change." },
+    { "timestamp": "00:00:29", "speaker": "Dana Whitfield", "text": "Yes. The biggest addition is a vendor booking calendar. Premium members want customers to request appointments directly from their listing page." },
+    { "timestamp": "00:00:51", "speaker": "Brian Cole", "text": "So the new requirement is an appointment request calendar on Premium listings, with date and time selection and a notification to the vendor. Is payment for bookings involved?" },
+    { "timestamp": "00:01:12", "speaker": "Dana Whitfield", "text": "No payment at booking. Just a request the vendor can accept or decline in their dashboard. We also want the vendor to see upcoming requests in the admin area." },
+    { "timestamp": "00:01:47", "speaker": "Brian Cole", "text": "Understood. New feature, no booking payments. Now, what are we removing?" },
+    { "timestamp": "00:01:58", "speaker": "Dana Whitfield", "text": "Please drop the map view from the search requirements. Our sales team tested a prototype and decided pins are not worth the cost. Category, postcode radius, service type, and rating filters stay." },
+    { "timestamp": "00:02:33", "speaker": "Brian Cole", "text": "To be clear, the map view requirement from Meeting A is removed entirely. The rest of the advanced search stays. Is that right?" },
+    { "timestamp": "00:02:47", "speaker": "Dana Whitfield", "text": "Correct. Remove the map view only. We do not want it in the launch scope or the estimate." },
+    { "timestamp": "00:03:05", "speaker": "Brian Cole", "text": "And the delivery date?" },
+    { "timestamp": "00:03:16", "speaker": "Dana Whitfield", "text": "We need to move launch from March 15 to April 12. Our spring campaign shifted, and the booking calendar needs more testing with vendors." },
+    { "timestamp": "00:03:44", "speaker": "Brian Cole", "text": "So the target delivery date changes from March 15 to April 12. Everything else from the original scope, including the homepage design, membership tiers, Stripe payments, blog, migration, email notifications, and admin dashboard, stays as agreed." },
+    { "timestamp": "00:04:08", "speaker": "Dana Whitfield", "text": "Everything else stays. The mobile app and multilingual content stay out of scope for phase one." },
+    { "timestamp": "00:04:31", "speaker": "Brian Cole", "text": "I will produce a diff report against Meeting A showing the added booking calendar, the removed map view, and the new delivery date so you can approve the revised scope." },
+    { "timestamp": "00:04:52", "speaker": "Dana Whitfield", "text": "Perfect. Send it to me and I will sign off this week." }
+  ]
+}
