@@ -60,3 +60,5 @@ python -m pytest
 
 Run from a service directory, or from the repo root to collect every service's
 suite.
+
+Build chat history is exported under `shared-docs/opencode-sessions/`.
